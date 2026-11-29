@@ -319,4 +319,6 @@ takt-op-offline-server/
 
 ## License
 
-The original server and tooling code in this repository is licensed under the [MIT License](LICENSE). All game trademarks, characters, assets, and data remain the property of their respective owners.
+The original server and tooling code in this repository is licensed under the **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)**.
+
+In short: if you modify this code and distribute it **or run a modified version as a network server for others**, you must make the complete corresponding source code publicly available under AGPL-3.0. All game trademarks, characters, assets, and data remain the property of their respective owners.
