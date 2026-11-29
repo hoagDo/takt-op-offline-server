@@ -1,4 +1,4 @@
-// scratch/unified_auth_bridge.js
+// scripts/unified_auth_bridge.js
 // Single unified offline auth bridge for takt op. Symphony
 
 Java.perform(function() {

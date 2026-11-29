@@ -54,7 +54,7 @@ The server emulates both the DeNA LCX HTTP/HTTPS bootstrap layer and the Takasho
 ### Step 1: Clone & Install Python Dependencies
 
 ```bash
-git clone <your-repo-url> takt-op-offline-server
+git clone https://github.com/hoagDo/takt-op-offline-server.git
 cd takt-op-offline-server
 
 python3 -m venv .venv
@@ -111,7 +111,7 @@ The server requires **241 MasterData `.json` files** inside `data/masterdata_wor
 On an Android device/emulator with your legally obtained client installed, the game stores its local MasterData archive under:
 
 ```text
-/sdcard/Android/data/com.dgames.g65002002.google/files/masterdata/
+/Android/data/com.dgames.g65002002.google/files/masterdata/
 ```
 
 > This repository does **not** distribute game data, archives, or decryption keys. You must independently obtain/prepare the **241 decrypted `.json` table files** from your own backup.

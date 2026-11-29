@@ -1,8 +1,7 @@
-"""Takasho transport recovered from retained ARM64 code, pending client validation.
+"""Takasho transport framing and encryption codec for the local offline server.
 
-Evidence: artifacts/recovery_20261017/takasho_native.json. This module does
-not launch the game or change its files. Snappy encoding uses standard literal
-chunks, so compression is unnecessary for a local server.
+This module does not launch the game or modify its files. Snappy encoding uses
+standard literal chunks, so compression is unnecessary for a local server.
 """
 
 import base64
