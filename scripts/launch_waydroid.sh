@@ -315,6 +315,7 @@ while [ "${ATTEMPT}" -le "${MAX_LAUNCH_RETRIES}" ]; do
     done
     sleep 5
 
+    adb -s "${DEVICE_SERIAL}" forward --remove tcp:27042 >/dev/null 2>&1 || true
     adb -s "${DEVICE_SERIAL}" forward tcp:27042 tcp:27042 >/dev/null
     ADDED_ADB_FWD=1
 
@@ -356,6 +357,8 @@ def _forward_sig(signum, _frame):
 signal.signal(signal.SIGINT, _forward_sig)
 signal.signal(signal.SIGTERM, _forward_sig)
 
+bridge_ready = False
+tail_buf = b""
 with open(log_path, "ab", buffering=0) as logf:
     while True:
         r, _, _ = select.select([fd], [], [], 1.0)
@@ -366,6 +369,10 @@ with open(log_path, "ab", buffering=0) as logf:
                     break
                 os.write(1, data)
                 logf.write(data)
+                if not bridge_ready:
+                    tail_buf = (tail_buf + data)[-4096:]
+                    if b"[AuthBridge] All hooks active and ready." in tail_buf:
+                        bridge_ready = True
             except OSError:
                 break
         if interrupted:
@@ -378,6 +385,8 @@ except ChildProcessError:
 
 if interrupted:
     sys.exit(130)
+if not bridge_ready:
+    sys.exit(42)
 sys.exit(os.waitstatus_to_exitcode(status) if hasattr(os, "waitstatus_to_exitcode") else 0)
 PYEOF
     FRIDA_RC=$?
@@ -387,8 +396,8 @@ PYEOF
     if [ "${FRIDA_RC}" -eq 130 ]; then
         break
     fi
-    if [ "${ELAPSED}" -lt 15 ] && [ "${ATTEMPT}" -lt "${MAX_LAUNCH_RETRIES}" ]; then
-        echo "[!] Frida detached after ${ELAPSED}s (likely libhoudini startup race); retrying..."
+    if { [ "${FRIDA_RC}" -eq 42 ] || [ "${ELAPSED}" -lt 15 ]; } && [ "${ATTEMPT}" -lt "${MAX_LAUNCH_RETRIES}" ]; then
+        echo "[!] Frida detached before AuthBridge was ready (${ELAPSED}s; likely libhoudini startup race); retrying..."
         ATTEMPT="$((ATTEMPT + 1))"
         sleep 2
         continue
