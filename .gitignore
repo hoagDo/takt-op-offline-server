@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Local runtime logs
+logs/*
+!logs/.gitkeep
+
+# Local TLS certificates (generate locally via scripts/generate_certs.py)
+certs/*.crt
+certs/*.key
+certs/*.pem
+!certs/.gitkeep
+
+# Local save data & backups
+data/*.json
+data/offline_save*
+!data/.gitkeep
+
+# User-supplied decrypted game MasterData (NEVER commit copyrighted game data)
+data/masterdata_working/*
+!data/masterdata_working/.gitkeep
+
+# Game packages / archives / dumps (NEVER commit)
+*.apk
+*.xapk
+*.obb
+*.zip
+*.tar.gz
+*.7z
+*.so
+*.dat
+
+# Environment & OS files
+.env
+.DS_Store
+Thumbs.db
