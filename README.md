@@ -5,8 +5,8 @@ A clean-room, non-commercial local server implementation for **takt op. Symphony
 > [!IMPORTANT]
 > **Legal & Preservation Notice**
 > - This repository contains **only original Python/JavaScript server & bridge code**.
-> - It does **NOT** include, host, or distribute any copyrighted game binaries (`.apk` / `.xapk` / `.obb`), art/audio/Spine assets, or decrypted MasterData tables.
-> - You must supply your own legally obtained game client and decrypted MasterData JSON files.
+> - It does **NOT** include, host, or distribute any copyrighted game binaries (`.apk` / `.xapk` / `.obb`), art/audio/Spine assets, decrypted MasterData tables, or archive decryption keys.
+> - You must independently supply your own legally obtained game client and decrypted MasterData JSON files.
 > - This project is strictly **non-commercial**, **offline/local-only**, and is not affiliated with or endorsed by DeNA, Bandai Namco Filmworks, Game Studio, or any rights holders.
 
 ---
@@ -102,17 +102,46 @@ This creates:
 
 ---
 
-### Step 3: Supply Your Decrypted MasterData JSONs
+### Step 3: Supply Your MasterData JSONs (Full Gameplay vs. Quick Demo Mode)
 
-Place all **241** decrypted MasterData `.json` files (such as `ChapterMaster.json`, `BattleCharacterMaster.json`, `AdvBattleMaster.json`, `ShopProductMaster.json`, etc.) into:
+The server requires **241 MasterData `.json` files** inside `data/masterdata_working/` (or the directory set via `OFFLINE_MASTERDATA_DIR`).
+
+#### Option 3A — Full Gameplay: Supply Your Own Decrypted MasterData
+
+On an Android device/emulator with your legally obtained client installed, the game stores its local MasterData archive under:
+
+```text
+/sdcard/Android/data/com.dgames.g65002002.google/files/masterdata/
+```
+
+> This repository does **not** distribute game data, archives, or decryption keys. You must independently obtain/prepare the **241 decrypted `.json` table files** from your own backup.
+
+Once you have your 241 decrypted `.json` files (e.g., `ChapterMaster.json`, `BattleCharacterMaster.json`, `AdvBattleMaster.json`, `GachaMaster.json`, `ItemMaster.json`, etc.), place them directly inside:
 
 ```text
 data/masterdata_working/
 ```
 
-Alternatively, point the server to an existing folder using `OFFLINE_MASTERDATA_DIR`.
+Make sure all 241 `.json` files sit directly inside `data/masterdata_working/` (not nested in a subfolder). On startup, `server.py` validates all 241 JSON arrays, caches them in memory, and serves them as an unencrypted ZIP at `/public/masterdata/<version>`.
 
-On startup, `server.py` validates that all 241 JSON arrays are present and readable, caches them in memory, and automatically serves them as an unencrypted ZIP at `/public/masterdata/<version>` when the game requests a MasterData update.
+#### Option 3B — Quick Demo / Home-UI Mode (No Game Data Required)
+
+Want to boot the server and enter the Home UI immediately without supplying game MasterData? Generate **241 clean-room synthetic placeholder JSON tables** (30 minimal schema stubs + 211 empty arrays, containing **zero** copyrighted game text, assets, or stats):
+
+```bash
+python scripts/init_demo_masterdata.py
+```
+
+| Feature | Demo Mode (`init_demo_masterdata.py`) | Full Mode (Your 241 Real MasterData JSONs) |
+| :--- | :---: | :---: |
+| Boot HTTP/HTTPS/gRPC server & pass startup validation | ✅ | ✅ |
+| Bypass Title/Shutdown & complete LCX + Takasho gRPC auth | ✅ | ✅ |
+| Enter Home UI (`HomeScene`), view currencies & Conductor profile | ✅ | ✅ |
+| Local Welcome Mail inbox & starter roster preview (`Demo Unit`) | ✅ | ✅ |
+| Real Story / ADV dialogue & chapters | ❌ | ✅ |
+| Real Combat / Skills / Stages / Battle settlement | ❌ | ✅ |
+| Gacha (Score Reading) banners & draws | ❌ | ✅ |
+| Exploration, Tea Break, Bonds, Private Talk, Shop, Crusade, Underground, Minigames | ❌ | ✅ |
 
 ---
 
@@ -295,6 +324,7 @@ takt-op-offline-server/
 │   └── storage.py             # Thread-safe atomic JSON save storage & MasterData validation
 ├── scripts/
 │   ├── generate_certs.py      # Generate local self-signed TLS certs
+│   ├── init_demo_masterdata.py # Generate 241 synthetic demo MasterData tables
 │   ├── init_save.py           # Create starter offline_save.json
 │   ├── unlock_full_inventory.py # Optional helper to unlock all items/memories/phonemes
 │   ├── unified_auth_bridge.js # Frida Java/TLS/auth bridge script

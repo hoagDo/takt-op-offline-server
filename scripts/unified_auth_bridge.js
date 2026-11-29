@@ -26,7 +26,7 @@ Java.perform(function() {
         var File = Java.use("java.io.File");
         var appRoots = "/data/data/com.dgames.g65002002.google/files/roots.pem";
         var tmpRoots = "/data/local/tmp/roots.pem";
-        var rootsPath = File.$new(appRoots).canRead() ? appRoots : tmpRoots;
+        var rootsPath = File.$new(tmpRoots).canRead() ? tmpRoots : appRoots;
         Os.setenv("GRPC_DEFAULT_SSL_ROOTS_FILE_PATH", rootsPath, true);
         Os.setenv("GRPC_VERBOSITY", "INFO", true);
         console.log("[+] [AuthBridge] Configured GRPC_DEFAULT_SSL_ROOTS_FILE_PATH=" + Os.getenv("GRPC_DEFAULT_SSL_ROOTS_FILE_PATH") + " canRead=" + File.$new(rootsPath).canRead());

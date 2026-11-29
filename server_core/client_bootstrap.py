@@ -2,7 +2,7 @@ import os
 import subprocess
 import time
 
-from .config import ADB_PATH, AUTH_BRIDGE_PATH, DEVICE_SERIAL, FRIDA_PATH, FRIDA_SERVER_PATH, GAME_PACKAGE, HOST_BRIDGE_IP, LOG_FILE
+from .config import ADB_PATH, AUTH_BRIDGE_PATH, CERT_FILE, DEVICE_SERIAL, FRIDA_PATH, FRIDA_SERVER_PATH, GAME_PACKAGE, HOST_BRIDGE_IP, LOG_FILE
 from .storage import log
 
 
@@ -53,6 +53,14 @@ def start_game_bridge():
         if result.returncode:
             log(f"[!] Could not configure in-container port {port} redirect ({result.stderr.strip()}); "
                 f"assuming host waydroid0 PREROUTING redirect is configured.")
+
+    if os.path.isfile(CERT_FILE):
+        adb("push", CERT_FILE, "/data/local/tmp/roots.pem")
+        adb("shell", "su", "-c",
+            f"chmod 644 /data/local/tmp/roots.pem; "
+            f"mkdir -p /data/data/{GAME_PACKAGE}/files && "
+            f"cp /data/local/tmp/roots.pem /data/data/{GAME_PACKAGE}/files/roots.pem && "
+            f"chmod 644 /data/data/{GAME_PACKAGE}/files/roots.pem")
 
     zygisk_cfg = adb("shell", "test -f /data/local/tmp/re.zyg.fri/config.json && echo yes")
     if zygisk_cfg.stdout.strip() == "yes":

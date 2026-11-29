@@ -9,7 +9,7 @@ FRIDA_BIN="${OFFLINE_FRIDA_PATH:-${SERVER_DIR}/.venv/bin/frida}"
 if [ ! -x "${FRIDA_BIN}" ]; then
     FRIDA_BIN="$(command -v frida || true)"
 fi
-PYTHON_BIN="${SERVER_DIR}/.venv/bin/python"
+PYTHON_BIN="${OFFLINE_PYTHON_PATH:-${SERVER_DIR}/.venv/bin/python}"
 if [ ! -x "${PYTHON_BIN}" ]; then
     PYTHON_BIN="$(command -v python3 || command -v python || true)"
 fi
@@ -280,7 +280,7 @@ echo "[*] Ensuring server.crt is installed in Waydroid system cacerts and roots.
 CERT_HASH_OLD="$(openssl x509 -inform PEM -subject_hash_old -in "${CERT_FILE}" -noout)"
 CERT_HASH_NEW="$(openssl x509 -inform PEM -subject_hash -in "${CERT_FILE}" -noout)"
 adb -s "${DEVICE_SERIAL}" push "${CERT_FILE}" /data/local/tmp/roots.pem >/dev/null
-adb -s "${DEVICE_SERIAL}" shell "chmod 644 /data/local/tmp/roots.pem" >/dev/null 2>&1 || true
+adb -s "${DEVICE_SERIAL}" shell "su -c 'chmod 644 /data/local/tmp/roots.pem; mkdir -p /data/data/${GAME_PACKAGE}/files && cp /data/local/tmp/roots.pem /data/data/${GAME_PACKAGE}/files/roots.pem && chmod 644 /data/data/${GAME_PACKAGE}/files/roots.pem'" >/dev/null 2>&1 || true
 if ! adb -s "${DEVICE_SERIAL}" shell "[ -f /system/etc/security/cacerts/${CERT_HASH_OLD}.0 ]"; then
     adb -s "${DEVICE_SERIAL}" push "${CERT_FILE}" /data/local/tmp/server.crt >/dev/null
     adb -s "${DEVICE_SERIAL}" shell "su -c '
